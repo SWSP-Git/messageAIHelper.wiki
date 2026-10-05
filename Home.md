@@ -22,7 +22,7 @@ Please click the links below to navigate to the corresponding documents:
 | ❓ **[FAQ](FAQ)** | **常见问题解答**：关于权限配置、API 设置和后台保活的疑问解答。 (FAQ: Answers to questions about permission configuration, API settings, and background survival.) |
 
 ## 📊 项目状态 (Project Status)
-- **当前版本 (Current Version)**: `v1.0.0` (已开源 / Open Source)
+- **当前版本 (Current Version)**: `v1.0.1` (已开源 / Open Source)
 - **稳定性 (Stability)**: Alpha 阶段 / Alpha Stage (核心功能可用，但正在快速迭代 / Core features work, but iterating rapidly)
 - **开源协议 (License)**: [GPL-3.0](https://github.com/SWSP-Git/messageAIHelper/blob/master/LICENSE)
 
