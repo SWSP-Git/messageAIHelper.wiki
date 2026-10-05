@@ -6,6 +6,7 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
 ## 📌 核心规划阶段 (Core Phases)
 
 ### 🥇 阶段一：增强开发者体验 (Phase 1: Developer Experience)
+[已完成 / Completed]
 *   **目标**：摆脱电脑依赖，实现纯手机端 Debug。
 *   **核心功能**：
     *   **[x] App 内日志查看器**：将 `Logcat` 的输出写入本地文件，并在 App 内增加“日志查看”界面，支持导出/分享日志。
