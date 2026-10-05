@@ -50,3 +50,11 @@ Before starting, please ensure your computer has the following tools installed:
    **Test Webhook**: After enabling the Webhook service in the App, you can use Postman or curl to send test requests within the LAN:
    ```bash
    curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
+💡 开发建议与注意事项 (Tips & Notes)
+
+· ⚠️ 隐私安全：绝对不要将包含真实 API Key、个人邮箱授权码的代码提交到 GitHub。建议在提交前全局搜索 apiKey 或 sk- 进行排查。
+  ⚠️ Privacy & Security: NEVER commit code containing real API Keys or personal email authorization codes to GitHub. It is recommended to search globally for apiKey or sk- before committing.
+· 代码风格：请遵循 Kotlin 官方的代码风格，保持命名规范，并在复杂的逻辑处添加清晰的注释。
+  Code Style: Please follow the official Kotlin code style, maintain naming conventions, and add clear comments in complex logic areas.
+· 提交前检查：在发起 Pull Request 前，请确保项目可以正常编译运行，且没有明显的红色报错。
+  Pre-commit Check: Before submitting a Pull Request, ensure the project compiles and runs correctly without obvious red errors.
