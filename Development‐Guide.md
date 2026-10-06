@@ -1,20 +1,30 @@
 # 开发者指南 (Development Guide)
 
 欢迎参与 `messageAIHelper` 的开发！本指南将帮助您快速搭建本地开发环境并运行项目。
+
 Welcome to `messageAIHelper` development! This guide will help you quickly set up your local environment and run the project.
 
 ## 🛠️ 开发环境要求 (Development Environment Requirements)
 
 在开始之前，请确保您的电脑已安装以下工具：
+
 Before starting, please ensure your computer has the following tools installed:
 
 | 工具 (Tool) | 版本要求 (Version) | 说明 (Notes) |
 | :--- | :--- | :--- |
 | **Android Studio** | 最新稳定版 (Latest Stable) | 推荐使用最新版以获得最佳体验。 (Recommended for the best experience.) |
-| **JDK** | 17 或更高 (17 or higher) | Android Studio 自带的 JBR 即可。 (The bundled JBR in Android Studio works.) |
-| **Kotlin** | 1.9+ | 项目使用 Kotlin 编写。 (The project is written in Kotlin.) |
-| **Gradle** | 8.0+ | 使用 Gradle Kotlin DSL 进行构建。 (Uses Gradle Kotlin DSL for building.) |
-| **Android SDK** | API 26+ | 最低支持 Android 8.0。 (Minimum supported Android version is 8.0.) |
+| **JDK** | **17 或更高（推荐 21）** | AGP 9.x 要求 JDK 17+；Android Studio 自带的 JBR 即可。 (AGP 9.x requires JDK 17+; the bundled JBR works.) |
+| **Kotlin** | 2.0+ | 项目使用 Kotlin 编写。 (The project is written in Kotlin.) |
+| **Gradle** | **9.6.0**（Wrapper 已内置） | 使用 Gradle Kotlin DSL + 版本目录 (Version Catalog)。 (Uses Gradle Kotlin DSL + Version Catalog.) |
+| **Android SDK** | **compileSdk 37 / minSdk 26** | 最低支持 Android 8.0。 (Minimum supported Android version is 8.0.) |
+
+> ⚠️ **Windows 用户注意**：若系统用户名包含**非 ASCII 字符（如中文）**，Gradle 运行单元测试时可能报
+> `ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain`。
+> 解决办法是把 Gradle 用户目录指向纯英文路径：
+> ```bat
+> setx GRADLE_USER_HOME "D:\gradle-cache"
+> ```
+> 并（可选）把原 `%USERPROFILE%\.gradle` 下的 `wrapper` 与 `caches` 复制过去，避免重新下载。
 
 ## 📥 获取代码与编译 (Get the Code & Build)
 
@@ -29,32 +39,111 @@ Before starting, please ensure your computer has the following tools installed:
 5. 点击 Android Studio 顶部的 **绿色三角形 `Run 'app'`** 按钮进行编译安装。
    Click the **green triangle `Run 'app'`** button at the top of Android Studio to compile and install.
 
+### 命令行编译 (Command-Line Build)
+
+```bat
+:: Windows（JDK 路径按实际调整）
+cd /d D:\APP
+set "JAVA_HOME=C:\Program Files1\jbr"
+gradlew.bat assembleDebug
+```
+
+```bash
+# macOS / Linux
+./gradlew assembleDebug
+```
+
+产物位于 `app/build/outputs/apk/debug/app-debug.apk`。
+
 ## 📂 核心代码结构 (Core Code Structure)
+
+包名：`com.example.qqaihelper`
+
+### 界面层 (UI)
 
 | 文件 (File) | 说明 (Description) |
 | :--- | :--- |
-| `MainActivity.kt` | 主界面逻辑，处理配置读取、UI 交互与权限申请。 (Main UI logic, handling config loading, UI interaction, and permission requests.) |
-| `SettingsActivity.kt` | “更多设置”页面的逻辑（定时开关、Webhook 配置等）。 (Logic for the "More Settings" page: schedule switches, Webhook config, etc.) |
-| `QQNotificationListener.kt` | **核心服务**：负责监听系统通知、调用 AI 接口、解析结果并写入日历。 (Core Service: Responsible for listening to notifications, calling AI APIs, parsing results, and writing to the calendar.) |
-| `WebhookServer.kt` | 内置的 NanoHTTPD 服务器，用于接收局域网内的 HTTP 指令。 (Built-in NanoHTTPD server for receiving HTTP commands from the LAN.) |
+| `HomeActivity.kt` | 主页仪表盘（卡片式入口）。 (Home dashboard with card entries.) |
+| `MainActivity.kt` | 配置中心：API、白名单、过滤规则。 (Config Center: API, whitelist, filters.) |
+| `SettingsActivity.kt` | 更多设置：保活、定时、Webhook、语言、备份、存储位置。 (More Settings.) |
+| `AiOptionsActivity.kt` | AI 与日程设置（三档模式）。 (AI & schedule settings.) |
+| `MemoListActivity.kt` | 备忘录列表（重要性过滤）。 (Memo list with importance filter.) |
+| `LogViewerActivity.kt` | 应用内日志查看器。 (In-app log viewer.) |
+| `BaseActivity.kt` | Activity 基类，统一页面切换动画。 (Base Activity with transitions.) |
+
+### 核心逻辑 (Core Logic)
+
+| 文件 (File) | 说明 (Description) |
+| :--- | :--- |
+| `QQNotificationListener.kt` | **核心服务**：监听通知 → 过滤 → 调用 AI → 分发写入。 (Core Service.) |
+| `AiReplyParser.kt` | **纯逻辑**：解析 AI 回复为结构化字段（可单测）。 (Pure parser for AI reply.) |
+| `MemoParser.kt` | **纯逻辑**：备忘录文本切分 / 字段提取 / 重要性过滤（可单测）。 (Pure parser for memos.) |
+| `StorageHelper.kt` | 存储路径管理（外部优先，私有降级）。 (Storage path manager.) |
+| `DataExporter.kt` / `DataImporter.kt` | ZIP 备份导出 / 导入。 (ZIP backup export/import.) |
+| `WebhookServer.kt` | 内置 NanoHTTPD 服务器（局域网 HTTP 投递）。 (Built-in NanoHTTPD server.) |
+| `KeepAliveService.kt` / `PixelWindowManager.kt` / `BootReceiver.kt` | 后台保活三件套。 (Keep-alive trio.) |
+| `AppLogger.kt` | 全局日志工具。 (Global logger.) |
+| `LocaleHelper.kt` | 语言管理。 (Language management.) |
+
+> 🧩 **架构分层**详见 [Architecture](Architecture)。解析层（`AiReplyParser` / `MemoParser`）刻意保持**零 Android 依赖**，以便 JVM 单元测试。
 
 ## 🧪 本地调试与测试 (Local Debugging & Testing)
 
-1. **授予权限**：首次运行 App 时，务必授予 **日历权限** 和 **通知使用权**。如果不授予通知使用权，服务将无法捕获任何消息。
-   **Grant Permissions**: When running the App for the first time, be sure to grant **Calendar Permission** and **Notification Access**. Without Notification Access, the service cannot capture any messages.
-2. **配置 API**：在 App 主界面填入您自己的 **API Key** 和 **模型名称** 才能进行云端 AI 测试。
-   **Configure API**: Fill in your own **API Key** and **Model Name** in the main UI to test cloud AI.
-3. **查看日志**：使用 Android Studio 底部的 **`Logcat`** 面板，过滤关键词 `QQ_AI_HELPER` 可以查看应用运行状态和网络请求结果。
-   **View Logs**: Use the **`Logcat`** panel at the bottom of Android Studio. Filter by `QQ_AI_HELPER` to view the app's running status and network request results.
-4. **测试 Webhook**：在 App 内开启 Webhook 服务后，可以使用 Postman 或 curl 在局域网内发送测试请求：
-   **Test Webhook**: After enabling the Webhook service in the App, you can use Postman or curl to send test requests within the LAN:
-   ```bash
-   curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
-💡 开发建议与注意事项 (Tips & Notes)
+### 1. 授予权限 (Grant Permissions)
 
-· ⚠️ 隐私安全：绝对不要将包含真实 API Key、个人邮箱授权码的代码提交到 GitHub。建议在提交前全局搜索 apiKey 或 sk- 进行排查。
-  ⚠️ Privacy & Security: NEVER commit code containing real API Keys or personal email authorization codes to GitHub. It is recommended to search globally for apiKey or sk- before committing.
-· 代码风格：请遵循 Kotlin 官方的代码风格，保持命名规范，并在复杂的逻辑处添加清晰的注释。
-  Code Style: Please follow the official Kotlin code style, maintain naming conventions, and add clear comments in complex logic areas.
-· 提交前检查：在发起 Pull Request 前，请确保项目可以正常编译运行，且没有明显的红色报错。
-  Pre-commit Check: Before submitting a Pull Request, ensure the project compiles and runs correctly without obvious red errors.
+首次运行 App 时，务必授予 **日历权限** 和 **通知使用权**。如果不授予通知使用权，服务将无法捕获任何消息。
+
+When running the App for the first time, be sure to grant **Calendar Permission** and **Notification Access**. Without Notification Access, the service cannot capture any messages.
+
+### 2. 配置 API (Configure API)
+
+在 App 主界面填入您自己的 **API Key** 和 **模型名称** 才能进行云端 AI 测试。
+
+Fill in your own **API Key** and **Model Name** in the main UI to test cloud AI.
+
+### 3. 查看日志 (View Logs)
+
+两种方式：
+
+- **App 内**：「主页 → 运行日志」，无需电脑，支持一键分享为 .txt
+- **Android Studio**：`Logcat` 面板过滤关键词 `QQ_AI_HELPER`
+
+### 4. 运行单元测试 (Run Unit Tests)
+
+```bat
+gradlew.bat testDebugUnitTest
+```
+
+当前覆盖：
+
+| 测试类 (Test Class) | 覆盖 (Coverage) |
+| :--- | :--- |
+| `AiReplyParserTest` | AI 回复字段提取、默认值回退、时间格式边界 |
+| `MemoParserTest` | 备忘录切分、字段提取、重要性兼容、过滤逻辑 |
+
+均为**纯 JVM 测试**，无需真机或模拟器，秒级完成。测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`。
+
+CI（GitHub Actions）在每次 push / PR 时会自动运行测试与编译。
+
+### 5. 测试 Webhook (Test Webhook)
+
+在 App 内开启 Webhook 服务后，可以使用 Postman 或 curl 在局域网内发送测试请求：
+
+```bash
+curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
+```
+
+## 💡 开发建议与注意事项 (Tips & Notes)
+
+- ⚠️ **隐私安全**：绝对不要将包含真实 API Key、个人邮箱授权码的代码提交到 GitHub。建议在提交前全局搜索 `apiKey` 或 `sk-` 进行排查。
+  ⚠️ **Privacy & Security**: NEVER commit code containing real API Keys or personal email authorization codes to GitHub. It is recommended to search globally for `apiKey` or `sk-` before committing.
+- 📐 **代码风格**：请遵循 Kotlin 官方代码风格，保持命名规范，并在复杂逻辑处添加清晰的中文注释。
+  **Code Style**: Follow the official Kotlin code style, maintain naming conventions, and add clear Chinese comments in complex logic.
+- ✅ **提交前检查**：确保项目**零警告零错误**编译通过，且新增逻辑有对应的单元测试。
+  **Pre-commit Check**: Ensure the project compiles with **zero warnings and errors**, and new logic has corresponding unit tests.
+- 🧪 **可测性优先**：新增纯逻辑（解析、过滤、计算）时，优先抽离为**不依赖 Android API** 的对象，便于单测。
+
+---
+
+*最后更新 / Last Updated: 2026-10-07*
+
