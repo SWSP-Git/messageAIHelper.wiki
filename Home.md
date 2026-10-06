@@ -22,8 +22,9 @@ Please click the links below to navigate to the corresponding documents:
 | ❓ **[FAQ](FAQ)** | **常见问题解答**：关于权限配置、API 设置和后台保活的疑问解答。 (FAQ: Answers to questions about permission configuration, API settings, and background survival.) |
 
 ## 📊 项目状态 (Project Status)
-- **当前版本 (Current Version)**: `v1.0.1` (已开源 / Open Source)
-- **稳定性 (Stability)**: Alpha 阶段 / Alpha Stage (核心功能可用，但正在快速迭代 / Core features work, but iterating rapidly)
+- **当前版本 (Current Version)**: `v1.1.2` (已开源 / Open Source)
+- **最新发布 (Latest Release)**: [v1.1.2](https://github.com/SWSP-Git/messageAIHelper/releases/latest)
+- **稳定性 (Stability)**: Beta 阶段 / Beta Stage (核心功能完整并通过真机验证，持续打磨中 / Core features complete and verified on real devices, continuously polishing)
 - **开源协议 (License)**: [GPL-3.0](https://github.com/SWSP-Git/messageAIHelper/blob/master/LICENSE)
 
 ## 🤝 如何参与 (How to Contribute)
@@ -39,4 +40,4 @@ We welcome contributions of any kind! Whether it's reporting bugs, proposing new
 If you have any questions or ideas, feel free to leave a message in the [Issues](https://github.com/SWSP-Git/messageAIHelper/issues) section.
 
 ---
-*最后更新 / Last Updated: 2026-10-05*
+*最后更新 / Last Updated: 2026-10-06*
