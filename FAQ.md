@@ -67,11 +67,26 @@ This page answers the most frequently asked questions about `messageAIHelper`.
 - 未授予：数据在私有目录，卸载会丢
 - 建议定期使用「💾 数据备份」导出 ZIP
 
+### Q10：备忘录卡片会显示「谁发的」吗？
+**A**：会。AI 从消息中提取的**发送人**（如「张三」）会记录到备忘录并在卡片上展示。
+
+- 若 AI 未能提取到发送人，该字段**自动省略**，不影响使用
+- **老数据**（无发送人字段）同样不受影响，界面只是不显示这一项
+
+> 💡 此功能自 **v1.1.3** 起提供。
+
+### Q11：备忘录卡片的「原文」显示不全怎么办？
+**A**：这是 **v1.1.2 及更早版本**的已知缺陷——「原文」只显示消息标题，正文丢失。
+
+**根因**：备忘录的「内容」字段保存的是「标题 + 换行 + 正文」，本身跨行，而旧版解析只取了第一行。
+
+**已修复**：自 **v1.1.3** 起改用多行字段解析，完整展示原文。若你在用旧版本，建议升级。
+
 ---
 
 ## 🔋 后台保活 (Keep-Alive)
 
-### Q10：App 被系统杀掉了怎么办？
+### Q12：App 被系统杀掉了怎么办？
 **A**：本项目提供多重保活：
 1. **前台常驻服务** — 通知栏显示"已处理消息: N 条"
 2. **1 像素透明悬浮窗** — 提升进程优先级
@@ -81,27 +96,27 @@ This page answers the most frequently asked questions about `messageAIHelper`.
 
 > ⚠️ MIUI / ColorOS / EMUI 等定制 ROM 杀后台较激进，需额外在"应用管理"中允许自启动、后台运行。
 
-### Q11：定时开关是什么？
+### Q13：定时开关是什么？
 **A**：「更多设置 → 定时开关」可设定一个时间段（如 08:00–22:00），**仅在此时段内处理消息**，避免夜间打扰或节省 AI 额度。跨零点区间（如 22:00–06:00）也支持。
 
 ---
 
 ## 🌐 语言与界面 (Language & UI)
 
-### Q12：如何切换语言？
+### Q14：如何切换语言？
 **A**：「更多设置 → 🌐 语言 / Language」→ 选择 **中文 / English / 跟随系统**，**切换即时生效**，无需重启。
 
-### Q13：为什么主页是浅色，其他页是深色？
+### Q15：为什么主页是浅色，其他页是深色？
 **A**：这是设计选择——主页作为仪表盘用浅色更清爽，设置/列表类页面用深色背景 + 白色卡片提升内容对比度。
 
-### Q14：系统开了夜间模式，界面会变吗？
+### Q16：系统开了夜间模式，界面会变吗？
 **A**：不会。主题强制为 `Theme.Material3.Light.NoActionBar` 并设置了 `forceDarkAllowed="false"`，避免国产 ROM 强制深色导致文字看不清。
 
 ---
 
 ## 🔌 Webhook
 
-### Q15：Webhook 怎么用？
+### Q17：Webhook 怎么用？
 **A**：
 1. 「更多设置 → Webhook 配置」→ 开启并设置 **端口**（默认 8080）与 **Token**
 2. 局域网设备发送请求：
@@ -118,7 +133,7 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 
 ## 🤖 三档日程模式
 
-### Q16：三种模式有什么区别？
+### Q18：三种模式有什么区别？
 
 | 模式 | 说明 | 可用范围 |
 | :--- | :--- | :--- |
@@ -132,7 +147,7 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 
 ## 🧪 开发与测试 (Development)
 
-### Q17：如何运行单元测试？
+### Q19：如何运行单元测试？
 **A**：
 ```bash
 gradlew testDebugUnitTest
@@ -140,17 +155,17 @@ gradlew testDebugUnitTest
 
 测试覆盖 `AiReplyParser`（AI 回复解析）与 `MemoParser`（备忘录解析 / 重要性兼容），均为纯 JVM 测试，**无需真机**。CI（GitHub Actions）中也会自动运行。
 
-### Q18：如何参与贡献？
+### Q20：如何参与贡献？
 **A**：请阅读 [贡献指南](https://github.com/SWSP-Git/messageAIHelper/blob/master/CONTRIBUTING.md) 与 [开发者指南](Development-Guide)，并通过 Issue / PR 反馈。
 
 ---
 
 ## 🚀 其他 (Others)
 
-### Q19：支持本地小模型吗？
+### Q21：支持本地小模型吗？
 **A**：**规划中（v1.2.0）**。目标是抽象 `AIEngine` 接口，集成 MediaPipe LLM Inference 或 ONNX Runtime Mobile，实现零配置、离线推理。详见 [Roadmap](Roadmap)。
 
-### Q20：遇到问题如何反馈？
+### Q22：遇到问题如何反馈？
 **A**：请到 [Issues](https://github.com/SWSP-Git/messageAIHelper/issues) 提交，建议附上：
 - 手机型号 / Android 版本 / App 版本
 - 「运行日志」中的相关片段（可一键分享为 .txt）
@@ -159,4 +174,5 @@ gradlew testDebugUnitTest
 ---
 
 *最后更新 / Last Updated: 2026-10-07*
+
 

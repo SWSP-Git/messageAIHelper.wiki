@@ -14,7 +14,8 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
 | **v1.0.1** | ✅ 已发布 / Released | 应用内日志查看器，摆脱电脑依赖，纯手机端 Debug (In-app log viewer, PC-free debugging) |
 | **v1.1.0** | ✅ 已发布 / Released | UI 重构、代码质量提升、三档日程结合模式、Webhook、后台保活 (UI refactor, code quality, 3 schedule modes, Webhook, keep-alive) |
 | **v1.1.1** | ✅ 已发布 / Released | 深色主题 UI、未保存更改保护、动效升级 (Dark theme UI, unsaved-changes guard, animation upgrade) |
-| **v1.1.2** | ✅ 最新 / Latest | 外部存储持久化 + ZIP 备份、中英双语、重要性分级、网络超时修复 (External storage persistence + ZIP backup, bilingual, importance levels, network timeout fix) |
+| **v1.1.2** | ✅ 已发布 / Released | 外部存储持久化 + ZIP 备份、中英双语、重要性分级、网络超时修复 (External storage persistence + ZIP backup, bilingual, importance levels, network timeout fix) |
+| **v1.1.3** | ✅ 最新 / Latest | 修复备忘录原文残缺与 AI 字段污染、发送人解析、单元测试 1→59、CI 接入 (Fixed memo content truncation & AI field pollution, sender parsing, 59 unit tests, CI) |
 
 ---
 
@@ -71,16 +72,17 @@ graph TD
     C --> C1[v1.1.0 UI 重构 / 三档模式 / Webhook / 保活 ✅]
     C --> C2[v1.1.1 深色主题 / 未保存保护 ✅]
     C --> C3[v1.1.2 外部存储持久化 + ZIP 备份 + 中英双语 ✅]
+    C --> C4[v1.1.3 原文/字段污染修复 + 发送人 + 59 单测 ✅]
 
     D --> D1[抽象 AIEngine 接口]
     D --> D2[集成 MediaPipe / ONNX]
     D --> D3[实现本地 AI 处理器 v1.2.0]
 
     B1 --> E[解决开发者痛点 ✅]
-    C3 --> F[拓展应用边界，数据零丢失 ✅]
+    C4 --> F[拓展应用边界，数据零丢失 ✅]
     D3 --> G[降低使用门槛，吸引更多用户]
 ```
 
 ---
 
-*最后更新 / Last Updated: 2026-10-06*
+*最后更新 / Last Updated: 2026-10-07*

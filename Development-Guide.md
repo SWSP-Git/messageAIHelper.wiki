@@ -77,7 +77,9 @@ gradlew.bat assembleDebug
 | :--- | :--- |
 | `QQNotificationListener.kt` | **核心服务**：监听通知 → 过滤 → 调用 AI → 分发写入。 (Core Service.) |
 | `AiReplyParser.kt` | **纯逻辑**：解析 AI 回复为结构化字段（可单测）。 (Pure parser for AI reply.) |
-| `MemoParser.kt` | **纯逻辑**：备忘录文本切分 / 字段提取 / 重要性过滤（可单测）。 (Pure parser for memos.) |
+| `MemoParser.kt` | **纯逻辑**：备忘录文本切分 / 字段提取（含多行「原文」）/ 重要性过滤（可单测）。 (Pure parser for memos.) |
+| `MessageFilter.kt` | **纯逻辑**：关键词过滤（AND / OR）与包名映射（可单测）。 (Pure keyword filter.) |
+| `ScheduleWindow.kt` | **纯逻辑**：定时开关时间窗口判断（含跨零点，可单测）。 (Pure schedule window.) |
 | `StorageHelper.kt` | 存储路径管理（外部优先，私有降级）。 (Storage path manager.) |
 | `DataExporter.kt` / `DataImporter.kt` | ZIP 备份导出 / 导入。 (ZIP backup export/import.) |
 | `WebhookServer.kt` | 内置 NanoHTTPD 服务器（局域网 HTTP 投递）。 (Built-in NanoHTTPD server.) |
@@ -85,7 +87,7 @@ gradlew.bat assembleDebug
 | `AppLogger.kt` | 全局日志工具。 (Global logger.) |
 | `LocaleHelper.kt` | 语言管理。 (Language management.) |
 
-> 🧩 **架构分层**详见 [Architecture](Architecture)。解析层（`AiReplyParser` / `MemoParser`）刻意保持**零 Android 依赖**，以便 JVM 单元测试。
+> 🧩 **架构分层**详见 [Architecture](Architecture)。解析与过滤组件（`AiReplyParser` / `MemoParser` / `MessageFilter` / `ScheduleWindow`）刻意保持**零 Android 依赖**，以便 JVM 单元测试。
 
 ## 🧪 本地调试与测试 (Local Debugging & Testing)
 
@@ -116,12 +118,14 @@ gradlew.bat testDebugUnitTest
 
 当前覆盖：
 
-| 测试类 (Test Class) | 覆盖 (Coverage) |
-| :--- | :--- |
-| `AiReplyParserTest` | AI 回复字段提取、默认值回退、时间格式边界 |
-| `MemoParserTest` | 备忘录切分、字段提取、重要性兼容、过滤逻辑 |
+| 测试类 (Test Class) | 用例数 | 覆盖 (Coverage) |
+| :--- | :--- | :--- |
+| `AiReplyParserTest` | 16 | AI 回复字段提取、默认值回退、时间格式边界、单行输入边界 |
+| `MemoParserTest` | 21 | 备忘录切分、字段提取、重要性兼容、过滤、多行「原文」完整性 |
+| `MessageFilterTest` | 13 | 关键词过滤（AND / OR）、包名映射、格式容错 |
+| `ScheduleWindowTest` | 8 | 时间窗口判断，含跨零点区间 |
 
-均为**纯 JVM 测试**，无需真机或模拟器，秒级完成。测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`。
+共 **59 个用例**，均为**纯 JVM 测试**，无需真机或模拟器，秒级完成。测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`。
 
 CI（GitHub Actions）在每次 push / PR 时会自动运行测试与编译。
 
