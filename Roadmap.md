@@ -15,7 +15,8 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
 | **v1.1.0** | ✅ 已发布 / Released | UI 重构、代码质量提升、三档日程结合模式、Webhook、后台保活 (UI refactor, code quality, 3 schedule modes, Webhook, keep-alive) |
 | **v1.1.1** | ✅ 已发布 / Released | 深色主题 UI、未保存更改保护、动效升级 (Dark theme UI, unsaved-changes guard, animation upgrade) |
 | **v1.1.2** | ✅ 已发布 / Released | 外部存储持久化 + ZIP 备份、中英双语、重要性分级、网络超时修复 (External storage persistence + ZIP backup, bilingual, importance levels, network timeout fix) |
-| **v1.1.3** | ✅ 最新 / Latest | 修复备忘录原文残缺与 AI 字段污染、发送人解析、单元测试 1→59、CI 接入 (Fixed memo content truncation & AI field pollution, sender parsing, 59 unit tests, CI) |
+| **v1.1.3** | ✅ 已发布 / Released | 修复备忘录原文残缺与 AI 字段污染、发送人解析、单元测试 1→59、CI 接入 (Fixed memo content truncation & AI field pollution, sender parsing, 59 unit tests, CI) |
+| **v1.2.0** | ✅ 最新 / Latest | **本地小模型插件化（MNN 离线推理）**、自动搜寻安装、模型来源二选一、日程双写、备忘卡片折叠与多选删除 (Local model plugin (MNN offline inference), auto-scan install, cloud/local switch, schedule dual-write, memo card collapse & multi-select) |
 
 ---
 
@@ -45,17 +46,19 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
     *   **[x] Data Persistence**: External Download directory preferred, falls back to private dir; ZIP backup export/import.
     *   *Tech Note*: **Abandoned Room / KSP / kapt** in favor of pure file storage (`StorageHelper`), reducing build complexity and surviving uninstall.
 
-### 🥉 阶段三：引入本地小模型 (Phase 3: Local Small Language Model) — 🚧 规划中 / Planned (v1.2.0)
+### 🥉 阶段三：引入本地小模型 (Phase 3: Local Small Language Model) — ✅ 已完成 / Completed (v1.2.0)
 *   **目标**：零配置体验，保护隐私，降低使用门槛。
 *   **核心功能**：
-    *   **[ ] 抽象 AIEngine 接口**：策略模式，无缝切换云端 API 与本地模型。
-    *   **[ ] 离线本地模型**：集成 Qwen2.5-0.5B/1.5B 等量化模型，无需填写 API Key 即可体验基础功能。
-    *   *技术要点*：集成 `MediaPipe LLM Inference API` 或 `ONNX Runtime Mobile`；本地模型仅支持“不结合日程”与“代码侧冲突检测”两档模式。
+    *   **[x] 本地/云端可切换**：在「AI 与日程设置」中二选一，本地模型无需 API Key 即可离线推理。
+    *   **[x] 离线本地模型**：基于 **MNN 引擎**运行 Qwen2.5-1.5B（4bit）等量化模型。
+    *   **[x] 插件化分发**：模型以 `.zip` 插件导入（含 `plugin.json` 清单），支持自动搜寻、多插件安装与切换。
+    *   *技术要点*：新增 `localllm` 独立模块；在 `127.0.0.1:8090` 暴露 **OpenAI 兼容接口**，主 App 无需改协议即可切换；本地模型仅支持“不结合日程”与“代码侧冲突检测”两档模式。
 *   **Goal**: Zero-configuration experience, privacy protection, and lower entry barrier.
 *   **Core Features**:
-    *   **[ ] Abstract AIEngine Interface**: Strategy Pattern for seamless switching between cloud and local.
-    *   **[ ] Offline Local Model**: Integrate quantized models like Qwen2.5-0.5B/1.5B, allowing basic functionality without an API Key.
-    *   *Tech Note*: Integrate `MediaPipe LLM Inference API` or `ONNX Runtime Mobile`; local models support only modes 1 & 2 (no AI schedule analysis).
+    *   **[x] Cloud/Local Switch**: Choose in "AI & Schedule"; local model works offline without an API Key.
+    *   **[x] Offline Local Model**: Runs quantized models like Qwen2.5-1.5B (4bit) via the **MNN engine**.
+    *   **[x] Plugin Distribution**: Models imported as `.zip` plugins (with `plugin.json`), supporting auto-scan, multi-install, and switching.
+    *   *Tech Note*: New `localllm` module; exposes an **OpenAI-compatible API** at `127.0.0.1:8090` so the main app needs no protocol change; local models support only modes 1 & 2.
 
 ---
 
@@ -65,7 +68,7 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
 graph TD
     A[v1.0.0 基础监听与云端 AI ✅] --> B[阶段一: 手机端日志输出 ✅]
     B --> C[阶段二: 备忘录与信息归档 ✅]
-    C --> D[阶段三: 离线本地小模型支持 🚧]
+    C --> D[阶段三: 离线本地小模型支持 ✅]
 
     B --> B1[v1.0.1 日志查看器 + 分享 ✅]
 
@@ -73,14 +76,11 @@ graph TD
     C --> C2[v1.1.1 深色主题 / 未保存保护 ✅]
     C --> C3[v1.1.2 外部存储持久化 + ZIP 备份 + 中英双语 ✅]
     C --> C4[v1.1.3 原文/字段污染修复 + 发送人 + 59 单测 ✅]
-
-    D --> D1[抽象 AIEngine 接口]
-    D --> D2[集成 MediaPipe / ONNX]
-    D --> D3[实现本地 AI 处理器 v1.2.0]
+    D --> D0[v1.2.0 本地小模型插件化 + 自动搜寻 ✅]
 
     B1 --> E[解决开发者痛点 ✅]
     C4 --> F[拓展应用边界，数据零丢失 ✅]
-    D3 --> G[降低使用门槛，吸引更多用户]
+    D0 --> G[降低使用门槛，吸引更多用户 ✅]
 ```
 
 ---

@@ -17,10 +17,17 @@ graph TD
 
     F --> G[AI 处理策略 (AI Strategy)]
     G -->|云端 API| H(OkHttp 网络请求 / HTTP1.1 (Cloud API))
-    G -->|本地模型| I(MediaPipe / ONNX (Local Model · 规划中))
+    G -->|本地模型| I(localllm 插件 · MNN 引擎 (Local Model))
 
     H --> J{AiReplyParser 回复解析层 (Parse Reply)}
     I --> J
+
+    I --> I1[LocalLlmManager 总控]
+    I1 --> I2[PluginManager 插件管理]
+    I1 --> I3[LocalLlmServer · 127.0.0.1:8090 OpenAI 兼容]
+    I1 --> I4[LocalLlmEngine · JNI 桥]
+    I4 --> I5[libMNN.so + liblocalllm.so]
+    I2 --> I6[(插件 zip: plugin.json + 模型权重)]
 
     J -->|类型=日程 (Schedule)| K(CalendarContract 写入层)
     J -->|类型=备忘 (Memo)| L[MemoParser 文本解析层 (Memo Parser)]
@@ -43,11 +50,12 @@ graph TD
 | 层 (Layer) | 组件 (Components) | 职责 (Responsibility) |
 | :--- | :--- | :--- |
 | **监听层 (Listener)** | `QQNotificationListener` | 监听系统通知、防抖去重、调度 AI 请求；过滤与定时判断委托给纯逻辑组件 |
-| **网络层 (Network)** | OkHttp 4.x（仅 HTTP/1.1） | 调用兼容 OpenAI 格式的云端 AI 接口；`readTimeout=90s`、`callTimeout=110s` |
+| **网络层 (Network)** | OkHttp 4.x（仅 HTTP/1.1） | 调用兼容 OpenAI 格式的 AI 接口；云端 `readTimeout=90s` / `callTimeout=110s`；启用本地模型时放宽至 `readTimeout=300s` / `callTimeout=310s` |
 | **解析层 (Parser)** | `AiReplyParser`、`MemoParser` | **纯逻辑、零 Android 依赖**，可 JVM 单元测试；负责把 AI 回复与备忘录文本转为结构化数据 |
 | **纯逻辑组件 (Pure Logic)** | `MessageFilter`、`ScheduleWindow` | 关键词过滤（AND / OR）、包名 ↔ 显示名映射、定时窗口判断（含跨零点）；零 Android 依赖，可单测 |
 | **存储层 (Storage)** | `StorageHelper`、`DataExporter`、`DataImporter` | 备忘录外部存储优先、失败降级私有；ZIP 备份导出/导入 |
 | **服务层 (Service)** | `WebhookServer`、`KeepAliveService`、`PixelWindowManager` | 局域网 HTTP 投递、后台保活、1 像素悬浮窗 |
+| **本地模型层 (Local LLM)** | `localllm` 模块：`LocalLlmManager`、`PluginManager`、`LocalLlmServer`、`LocalLlmEngine` | MNN 引擎离线推理；插件化模型分发；在 `127.0.0.1:8090` 暴露 OpenAI 兼容接口，主 App 无需改协议即可切换云端/本地 |
 | **UI 层 (UI)** | `HomeActivity`、`MainActivity`、`SettingsActivity`、`MemoListActivity` 等 | 卡片式界面、中英双语、重要性过滤 |
 
 ## 🔬 解析层可测性设计 (Testable Parser Design)
@@ -62,7 +70,7 @@ QQNotificationListener (Android 组件)
         ├─► AiReplyParser.parse(aiReply) ──► ParsedReply
         │        (发送人/类型/摘要/关键信息/重要性/建议/待办/待办时间)
         │
-        └─► 写入日历 或 saveMemo()
+        └─► 写日历 + 归档备忘（日程类双写）/ 仅归档备忘（备忘类）
 
 MemoListActivity / MemoAdapter (Android 组件)
         │
@@ -78,13 +86,74 @@ MemoListActivity / MemoAdapter (Android 组件)
 | 测试类 (Test Class) | 用例数 | 覆盖 (Coverage) |
 | :--- | :--- | :--- |
 | `AiReplyParserTest` | 16 | AI 回复字段提取、默认值回退、时间格式边界、**单行输入边界** |
-| `MemoParserTest` | 21 | 备忘录切分、字段提取、**重要性兼容（老数据默认「中」）**、过滤、**多行「原文」完整性** |
+| `MemoParserTest` | 22 | 备忘录切分、字段提取、**重要性兼容（老数据默认「中」）**、过滤、**多行「原文」完整性**、分类字段 |
 | `MessageFilterTest` | 13 | 关键词过滤（AND / OR）、包名映射、格式容错 |
 | `ScheduleWindowTest` | 8 | 时间窗口判断，重点覆盖**跨零点区间** |
 
-共 **59 个用例**，全部为纯 JVM 测试，无需真机。测试在 CI（GitHub Actions）中随每次 push / PR 自动运行。
+共 **60 个用例**，全部为纯 JVM 测试，无需真机。测试在 CI（GitHub Actions）中随每次 push / PR 自动运行。
 
 Tests run automatically on every push / PR via GitHub Actions CI.
+
+## 🤖 本地模型插件架构 (Local Model Plugin Architecture)
+
+v1.2.0 起支持**离线本地推理**：模型以 `.zip` 插件形式分发，与主 App 解耦。
+
+Since v1.2.0, **offline local inference** is supported: models are distributed as `.zip` plugins, decoupled from the main app.
+
+### 模块结构 (Module Structure)
+
+```
+localllm/ (Gradle library，可整体删除以移除本地模型功能)
+├── LocalLlmManager.kt   总控 API（插件查询 / 加载 / 服务生命周期）
+├── PluginManager.kt     插件管理（zip 安装 / 列表 / 删除 / 当前选中 / 自动搜寻）
+├── LocalLlmServer.kt    127.0.0.1:8090 上的 OpenAI 兼容服务
+├── LocalLlmEngine.kt    JNI 桥（load / chat / release）
+├── cpp/llm_jni.cpp      MNN LLM 的 JNI 封装
+└── jniLibs/arm64-v8a/   libMNN.so / liblocalllm.so / libc++_shared.so
+```
+
+### 插件包格式 (Plugin Package Format)
+
+插件是一个 `.zip`，根目录必须含 `plugin.json`（这是"特有标签"，自动搜寻据此识别）：
+
+```
+plugin.json            # 清单：id / name / version / abi / engine / entry
+model/
+  ├── config.json      # MNN 推理配置（由 entry 指向）
+  ├── llm.mnn
+  ├── llm.mnn.weight
+  ├── llm_config.json
+  └── tokenizer.txt
+```
+
+`plugin.json` 示例：
+
+```json
+{
+  "id": "qwen2.5-1.5b-mnn",
+  "name": "Qwen2.5 1.5B Instruct (MNN 4bit)",
+  "version": "1.0.0",
+  "abi": "arm64-v8a",
+  "engine": "mnn-llm-3.6.1",
+  "entry": "model/config.json"
+}
+```
+
+### 工作流程 (Workflow)
+
+1. **导入**：用户从文件选择器选 zip，或点「🔍 自动搜寻」（扫描 Download / Documents）→ 解压到 `filesDir/plugins/<id>/`
+2. **选中**：可安装多个插件，但同一时刻只有一个"当前插件"（受手机内存限制）
+3. **加载**：`LocalLlmManager.ensureLoaded()` 懒加载模型进内存（首次较慢）
+4. **推理**：`QQNotificationListener` 检测到启用本地模型时，把请求发往 `http://127.0.0.1:8090/v1/chat/completions`（OpenAI 兼容），主流程无需改协议
+
+### 设计要点 (Design Notes)
+
+- **协议零侵入**：本地服务暴露 OpenAI 兼容接口，主 App 只需切换 base URL
+- **可干净移除**：删除 `localllm/` + `settings.gradle.kts` 的 `include(":localllm")` 即可
+- **安全**：仅监听回环地址 `127.0.0.1`，不暴露局域网
+- **仅 arm64-v8a**：本地推理提供该架构预编译库；其他架构会提示不支持
+
+---
 
 ## 🔐 隐私设计 (Privacy by Design)
 
@@ -96,4 +165,5 @@ Tests run automatically on every push / PR via GitHub Actions CI.
 ---
 
 *最后更新 / Last Updated: 2026-10-07*
+
 

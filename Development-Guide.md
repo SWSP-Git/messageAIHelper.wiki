@@ -80,6 +80,7 @@ gradlew.bat assembleDebug
 | `MemoParser.kt` | **纯逻辑**：备忘录文本切分 / 字段提取（含多行「原文」）/ 重要性过滤（可单测）。 (Pure parser for memos.) |
 | `MessageFilter.kt` | **纯逻辑**：关键词过滤（AND / OR）与包名映射（可单测）。 (Pure keyword filter.) |
 | `ScheduleWindow.kt` | **纯逻辑**：定时开关时间窗口判断（含跨零点，可单测）。 (Pure schedule window.) |
+| `localllm/` (模块) | **本地模型插件**：MNN 离线推理 + 插件管理 + 本地 OpenAI 兼容服务。 (Local model plugin module.) |
 | `StorageHelper.kt` | 存储路径管理（外部优先，私有降级）。 (Storage path manager.) |
 | `DataExporter.kt` / `DataImporter.kt` | ZIP 备份导出 / 导入。 (ZIP backup export/import.) |
 | `WebhookServer.kt` | 内置 NanoHTTPD 服务器（局域网 HTTP 投递）。 (Built-in NanoHTTPD server.) |
@@ -121,11 +122,11 @@ gradlew.bat testDebugUnitTest
 | 测试类 (Test Class) | 用例数 | 覆盖 (Coverage) |
 | :--- | :--- | :--- |
 | `AiReplyParserTest` | 16 | AI 回复字段提取、默认值回退、时间格式边界、单行输入边界 |
-| `MemoParserTest` | 21 | 备忘录切分、字段提取、重要性兼容、过滤、多行「原文」完整性 |
+| `MemoParserTest` | 22 | 备忘录切分、字段提取、重要性兼容、过滤、多行「原文」完整性、分类字段 |
 | `MessageFilterTest` | 13 | 关键词过滤（AND / OR）、包名映射、格式容错 |
 | `ScheduleWindowTest` | 8 | 时间窗口判断，含跨零点区间 |
 
-共 **59 个用例**，均为**纯 JVM 测试**，无需真机或模拟器，秒级完成。测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`。
+共 **60 个用例**，均为**纯 JVM 测试**，无需真机或模拟器，秒级完成。测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`。
 
 CI（GitHub Actions）在每次 push / PR 时会自动运行测试与编译。
 
@@ -136,6 +137,24 @@ CI（GitHub Actions）在每次 push / PR 时会自动运行测试与编译。
 ```bash
 curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 ```
+
+### 6. 本地模型模块 (Local Model Module)
+
+本地推理由独立的 `localllm` 模块提供（Gradle library），基于 MNN 引擎。
+
+- **入口 API**：`LocalLlmManager`（插件查询 / 加载 / 服务生命周期）
+- **插件管理**：`PluginManager`（zip 安装 / 列表 / 删除 / 自动搜寻）
+- **本地服务**：`LocalLlmServer`（`127.0.0.1:8090` 上的 OpenAI 兼容接口）
+- **JNI 桥**：`LocalLlmEngine` + `cpp/llm_jni.cpp`；原生库为预编译产物（`jniLibs/arm64-v8a/`）
+
+> 🔧 **重新编译原生库**（一般不需要，已提供预编译 `.so`）：
+> 修改 `localllm/build_native.ps1` 中的 `MnnRoot` 为你的 MNN 源码路径，然后执行：
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File .\localllm\build_native.ps1
+> ```
+> 需 Android NDK（默认 `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018`）+ cmake + ninja。
+
+> 🗑️ **移除本地模型功能**：删除 `localllm/` 目录 + `settings.gradle.kts` 的 `include(":localllm")` + `app/build.gradle.kts` 的 `implementation(project(":localllm"))`。
 
 ## 💡 开发建议与注意事项 (Tips & Notes)
 

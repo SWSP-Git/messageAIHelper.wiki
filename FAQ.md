@@ -37,9 +37,10 @@ This page answers the most frequently asked questions about `messageAIHelper`.
 只需在「配置中心」填入 **API URL / API Key / 模型名**。
 
 ### Q5：为什么 AI 请求会超时？
-**A**：v1.1.2 已优化网络策略：
+**A**：网络策略已优化：
 - 禁用 HTTP/2（仅 HTTP/1.1），避免 OkHttp 对 HTTP/2 流的 10 秒短超时
-- `readTimeout = 90s`、`callTimeout = 110s`
+- 云端模型：`readTimeout = 90s`、`callTimeout = 110s`
+- 本地模型：`readTimeout = 300s`、`callTimeout = 310s`（首次加载权重较慢）
 
 若仍超时，请检查：
 1. API URL 是否可访问（是否需代理）
@@ -153,19 +154,46 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 gradlew testDebugUnitTest
 ```
 
-测试覆盖 `AiReplyParser`（AI 回复解析）与 `MemoParser`（备忘录解析 / 重要性兼容），均为纯 JVM 测试，**无需真机**。CI（GitHub Actions）中也会自动运行。
+测试覆盖 `AiReplyParser`、`MemoParser`、`MessageFilter`、`ScheduleWindow` 四个纯 JVM 测试类（共 60 个用例），**无需真机**。CI（GitHub Actions）中也会自动运行。
 
 ### Q20：如何参与贡献？
 **A**：请阅读 [贡献指南](https://github.com/SWSP-Git/messageAIHelper/blob/master/CONTRIBUTING.md) 与 [开发者指南](Development-Guide)，并通过 Issue / PR 反馈。
 
 ---
 
+## 🤖 本地模型 (Local Model)
+
+### Q21：如何启用本地模型？
+**A**：
+1. 进入「备忘录 → 右上角齿轮 → AI 与日程设置」
+2. 在「模型运行位置」选择「本地模型（离线）」
+3. 点「📥 导入插件 (.zip)」选择模型包，或点「🔍 自动搜寻」让它扫描手机
+4. 安装后点「🔄 加载 / 重载」把模型载入内存（首次较慢，约数十秒）
+5. 点「保存设置」即可
+
+### Q22：「自动搜寻」扫不到插件怎么办？
+**A**：自动搜寻扫描 **Download / Documents 目录**（含子目录）以及内部存储根目录。若扫不到：
+- 确认已授予「所有文件访问权限」（更多设置 → 存储位置）
+- 确认插件 `.zip` 放在上述目录中
+- 确认 zip 根目录含 `plugin.json`（这是识别标志）
+
+### Q23：可以安装多个模型吗？
+**A**：**可以安装多个，但同一时刻只能选中并加载一个**。因为手机内存有限，同时加载多个模型会 OOM。在插件列表中点「设为当前」即可切换（会自动加载）。
+
+### Q24：本地模型加载失败？
+**A**：常见原因：
+- **设备非 arm64-v8a**：本地推理仅提供该架构预编译库
+- **内存不足**：1.5B 模型约占 1–2GB 内存，请关闭其他应用
+- **插件未选中**：先在列表中选中一个插件
+
+### Q25：插件包格式是什么？
+**A**：插件是 `.zip`，根目录需含 `plugin.json`（含 id/name/version/abi/entry），模型文件放在 `model/` 下（config.json / llm.mnn / llm.mnn.weight 等）。详见 [Architecture](Architecture)。
+
+---
+
 ## 🚀 其他 (Others)
 
-### Q21：支持本地小模型吗？
-**A**：**规划中（v1.2.0）**。目标是抽象 `AIEngine` 接口，集成 MediaPipe LLM Inference 或 ONNX Runtime Mobile，实现零配置、离线推理。详见 [Roadmap](Roadmap)。
-
-### Q22：遇到问题如何反馈？
+### Q26：遇到问题如何反馈？
 **A**：请到 [Issues](https://github.com/SWSP-Git/messageAIHelper/issues) 提交，建议附上：
 - 手机型号 / Android 版本 / App 版本
 - 「运行日志」中的相关片段（可一键分享为 .txt）
@@ -174,5 +202,7 @@ gradlew testDebugUnitTest
 ---
 
 *最后更新 / Last Updated: 2026-10-07*
+
+
 
 
