@@ -19,11 +19,11 @@ Please click the links below to navigate to the corresponding documents:
 | 🗺️ **[Roadmap](Roadmap)** | **项目发展路线图**：查看我们未来的功能规划与版本演进方向。 (Project Roadmap: View our future feature plans and version evolution.) |
 | 🏗️ **[Architecture](Architecture)** | **技术架构设计**：了解 App 的模块划分、数据流与接口设计。 (Tech Architecture: Understand the module division, data flow, and interface design of the App.) |
 | 💻 **[Development-Guide](Development-Guide)** | **开发者指南**：如何搭建本地环境、编译项目以及参与代码贡献。 (Developer Guide: How to set up a local environment, compile the project, and contribute.) |
-| ❓ **[FAQ](FAQ)** | **常见问题解答**：权限配置、API 设置、后台保活、本地模型插件等 26 条问答。 (FAQ: 26 Q&As on permissions, API, keep-alive, and local model plugins.) |
+| ❓ **[FAQ](FAQ)** | **常见问题解答**：权限配置、API 设置、后台保活、本地模型插件等 27 条问答。 (FAQ: 27 Q&As on permissions, API, keep-alive, and local model plugins.) |
 
 ## 📊 项目状态 (Project Status)
-- **当前版本 (Current Version)**: `v1.2.0` (已开源 / Open Source)
-- **最新发布 (Latest Release)**: [v1.2.0](https://github.com/SWSP-Git/messageAIHelper/releases/latest)
+- **当前版本 (Current Version)**: `v1.2.1` (已开源 / Open Source)
+- **最新发布 (Latest Release)**: [v1.2.1](https://github.com/SWSP-Git/messageAIHelper/releases/latest)
 - **稳定性 (Stability)**: Beta 阶段 / Beta Stage (核心功能完整并通过真机验证，持续打磨中 / Core features complete and verified on real devices, continuously polishing)
 - **开源协议 (License)**: [GPL-3.0](https://github.com/SWSP-Git/messageAIHelper/blob/master/LICENSE)
 

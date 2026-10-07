@@ -16,7 +16,8 @@ Welcome to the development roadmap of `messageAIHelper`. We are committed to bui
 | **v1.1.1** | ✅ 已发布 / Released | 深色主题 UI、未保存更改保护、动效升级 (Dark theme UI, unsaved-changes guard, animation upgrade) |
 | **v1.1.2** | ✅ 已发布 / Released | 外部存储持久化 + ZIP 备份、中英双语、重要性分级、网络超时修复 (External storage persistence + ZIP backup, bilingual, importance levels, network timeout fix) |
 | **v1.1.3** | ✅ 已发布 / Released | 修复备忘录原文残缺与 AI 字段污染、发送人解析、单元测试 1→59、CI 接入 (Fixed memo content truncation & AI field pollution, sender parsing, 59 unit tests, CI) |
-| **v1.2.0** | ✅ 最新 / Latest | **本地小模型插件化（MNN 离线推理）**、自动搜寻安装、模型来源二选一、日程双写、备忘卡片折叠与多选删除 (Local model plugin (MNN offline inference), auto-scan install, cloud/local switch, schedule dual-write, memo card collapse & multi-select) |
+| **v1.2.0** | ✅ 已发布 / Released | **本地小模型插件化（MNN 离线推理）**、自动搜寻安装、模型来源二选一、日程双写、备忘卡片折叠与多选删除 (Local model plugin (MNN offline inference), auto-scan install, cloud/local switch, schedule dual-write, memo card collapse & multi-select) |
+| **v1.2.1** | ✅ 最新 / Latest | 修复保活设置无法保存/开关状态矛盾、自动搜寻可取消、本地模型专属提示词、签名打包支持 (Fixed keep-alive settings & switch state, cancellable scan, local-model prompt, signing config) |
 
 ---
 
@@ -77,9 +78,10 @@ graph TD
     C --> C3[v1.1.2 外部存储持久化 + ZIP 备份 + 中英双语 ✅]
     C --> C4[v1.1.3 原文/字段污染修复 + 发送人 + 59 单测 ✅]
     D --> D0[v1.2.0 本地小模型插件化 + 自动搜寻 ✅]
+    C --> C5[v1.2.1 保活修复 + 扫描可取消 ✅]
 
     B1 --> E[解决开发者痛点 ✅]
-    C4 --> F[拓展应用边界，数据零丢失 ✅]
+    C5 --> F[拓展应用边界，数据零丢失 ✅]
     D0 --> G[降低使用门槛，吸引更多用户 ✅]
 ```
 
