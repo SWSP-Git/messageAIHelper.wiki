@@ -43,6 +43,11 @@ graph TD
     P[局域网/外部设备 (LAN Devices)] --> O
 
     K --> Q[手机系统日历 (System Calendar)]
+
+    R[ModelCatalog 模型清单] --> S[ModelDownloader 多线程下载]
+    S -->|Range 分段 + SHA-256| T[ModelScope CDN 国内源]
+    S --> U[DownloadService 前台服务]
+    S --> I2[PluginManager 安装插件]
 ```
 
 ## 🧩 分层说明 (Layered Design)
@@ -56,6 +61,7 @@ graph TD
 | **存储层 (Storage)** | `StorageHelper`、`DataExporter`、`DataImporter` | 备忘录外部存储优先、失败降级私有；ZIP 备份导出/导入 |
 | **服务层 (Service)** | `WebhookServer`、`KeepAliveService`、`PixelWindowManager` | 局域网 HTTP 投递、后台保活、1 像素悬浮窗 |
 | **本地模型层 (Local LLM)** | `localllm` 模块：`LocalLlmManager`、`PluginManager`、`LocalLlmServer`、`LocalLlmEngine` | MNN 引擎离线推理；插件化模型分发；在 `127.0.0.1:8090` 暴露 OpenAI 兼容接口，主 App 无需改协议即可切换云端/本地 |
+| **模型下载层 (Download)** | `ModelCatalog`、`ModelDownloader`、`DownloadService` | 可扩展模型清单；多线程 Range 分段下载（1–64 线程、断点续传、SHA-256 校验）；前台服务保活与进度通知；国内源（ModelScope CDN） |
 | **UI 层 (UI)** | `HomeActivity`、`MainActivity`、`SettingsActivity`、`MemoListActivity` 等 | 卡片式界面、中英双语、重要性过滤 |
 
 ## 🔬 解析层可测性设计 (Testable Parser Design)
@@ -141,10 +147,14 @@ model/
 
 ### 工作流程 (Workflow)
 
-1. **导入**：用户从文件选择器选 zip，或点「🔍 自动搜寻」（扫描 Download / Documents）→ 解压到 `filesDir/plugins/<id>/`
-2. **选中**：可安装多个插件，但同一时刻只有一个"当前插件"（受手机内存限制）
-3. **加载**：`LocalLlmManager.ensureLoaded()` 懒加载模型进内存（首次较慢）
-4. **推理**：`QQNotificationListener` 检测到启用本地模型时，把请求发往 `http://127.0.0.1:8090/v1/chat/completions`（OpenAI 兼容），主流程无需改协议
+1. **获取模型**（三选一）：
+   - **应用内下载**（推荐）：点「⬇️ 下载模型」→ 选模型 + 线程数 → `ModelDownloader` 多线程从 ModelScope CDN 分段下载 → SHA-256 校验 → 自动安装
+   - **手动导入**：从文件选择器选 zip
+   - **自动搜寻**：扫描 Download / Documents 目录
+2. **安装**：解压到 `filesDir/plugins/<id>/`
+3. **选中**：可安装多个插件，但同一时刻只有一个"当前插件"（受手机内存限制）
+4. **加载**：`LocalLlmManager.ensureLoaded()` 懒加载模型进内存（首次较慢）
+5. **推理**：`QQNotificationListener` 检测到启用本地模型时，把请求发往 `http://127.0.0.1:8090/v1/chat/completions`（OpenAI 兼容），主流程无需改协议
 
 ### 设计要点 (Design Notes)
 
@@ -152,6 +162,15 @@ model/
 - **可干净移除**：删除 `localllm/` + `settings.gradle.kts` 的 `include(":localllm")` 即可
 - **安全**：仅监听回环地址 `127.0.0.1`，不暴露局域网
 - **仅 arm64-v8a**：本地推理提供该架构预编译库；其他架构会提示不支持
+
+### 模型下载 (Model Download)
+
+- **国内源**：模型托管于 **ModelScope 国内 CDN**（支持 Range、免鉴权），避免 GitHub 跨境瓶颈
+- **多线程分段**：`ModelDownloader` 用 N 个（1–64，默认 12）并发 Range 请求分段下载；强制 **HTTP/1.1** 使每个请求独占 TCP 连接（HTTP/2 多路复用会共享带宽，导致加线程无效）
+- **断点续传**：各分段进度持久化到 `.part.progress`，重启可续
+- **完整性**：下载后计算 **SHA-256** 与清单比对
+- **代次隔离**：每次启动下载递增 `generation`，旧协程检测到变化立即退出（修复切换线程数时的数组越界崩溃）
+- **前台服务**：`DownloadService` 在通知栏显示进度，避免后台被中断
 
 ---
 

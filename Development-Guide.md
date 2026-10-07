@@ -81,6 +81,9 @@ gradlew.bat assembleDebug
 | `MessageFilter.kt` | **纯逻辑**：关键词过滤（AND / OR）与包名映射（可单测）。 (Pure keyword filter.) |
 | `ScheduleWindow.kt` | **纯逻辑**：定时开关时间窗口判断（含跨零点，可单测）。 (Pure schedule window.) |
 | `localllm/` (模块) | **本地模型插件**：MNN 离线推理 + 插件管理 + 本地 OpenAI 兼容服务。 (Local model plugin module.) |
+| `ModelCatalog.kt` | **纯逻辑**：可下载模型清单（可扩展，未来可换远程 manifest）。 (Downloadable model catalog.) |
+| `ModelDownloader.kt` | **多线程下载**：Range 分段 + 断点续传 + SHA-256 校验 + 代次隔离。 (Multi-thread downloader.) |
+| `DownloadService.kt` | 下载前台服务：通知栏实时进度，避免后台中断。 (Download foreground service.) |
 | `StorageHelper.kt` | 存储路径管理（外部优先，私有降级）。 (Storage path manager.) |
 | `DataExporter.kt` / `DataImporter.kt` | ZIP 备份导出 / 导入。 (ZIP backup export/import.) |
 | `WebhookServer.kt` | 内置 NanoHTTPD 服务器（局域网 HTTP 投递）。 (Built-in NanoHTTPD server.) |
@@ -155,6 +158,23 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 > 需 Android NDK（默认 `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018`）+ cmake + ninja。
 
 > 🗑️ **移除本地模型功能**：删除 `localllm/` 目录 + `settings.gradle.kts` 的 `include(":localllm")` + `app/build.gradle.kts` 的 `implementation(project(":localllm"))`。
+
+### 7. 模型下载模块 (Model Download Module)
+
+应用内下载模型（无需手动导入），核心在 app 模块的 3 个文件：
+
+- **`ModelCatalog.kt`**：可下载模型清单（`ModelEntry` + 内置列表）。未来可换成远程 manifest，只需改 `all()` 实现。
+- **`ModelDownloader.kt`**：多线程下载引擎。
+  - 用 N 个（1–64，默认 12）并发 `Range` 请求分段下载
+  - **强制 HTTP/1.1**（`.protocols(listOf(HTTP_1_1))`）——HTTP/2 多路复用会共享带宽，加线程无效
+  - **代次隔离**（`generation`）：每次 start 递增，旧协程立即退出，避免切换线程数时数组越界
+  - **断点续传**：各段进度持久化到 `.part.progress`
+  - **SHA-256 校验** + 下载完成自动安装
+- **`DownloadService.kt`**：前台服务，通知栏实时进度，避免后台中断。
+
+> ⚠️ **下载源**：当前使用 **ModelScope 国内 CDN**（`modelscope.cn/.../resolve/master/...`）。
+> 该源支持 `Range`（返回 206）且免鉴权，但**对空 User-Agent 返回 403**，因此代码中带浏览器 UA。
+> 更换模型时，只需更新 `ModelCatalog` 中的 `url` 与 `sha256`。
 
 ## 💡 开发建议与注意事项 (Tips & Notes)
 
