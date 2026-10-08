@@ -170,7 +170,7 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 
 应用内下载模型（无需手动导入），核心在 app 模块的 3 个文件：
 
-- **`ModelCatalog.kt`**：可下载模型清单（`ModelEntry` + 内置列表）。未来可换成远程 manifest，只需改 `all()` 实现。
+- **`ModelCatalog.kt`**：可下载模型清单。**三级来源**：远程 manifest（仓库根 `models.json`）→ 本地缓存（TTL 6h）→ 内置兜底。`refresh(context, force)` 拉取，`all()` 读取（签名不变）。**新增模型无需发版**，改 `models.json` 即可。
 - **`ModelDownloader.kt`**：多线程下载引擎。
   - 用 N 个（1–64，默认 12）并发 `Range` 请求分段下载
   - **强制 HTTP/1.1**（`.protocols(listOf(HTTP_1_1))`）——HTTP/2 多路复用会共享带宽，加线程无效

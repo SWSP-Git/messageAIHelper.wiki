@@ -231,7 +231,28 @@ gradlew testDebugUnitTest
 
 ## 🚀 其他 (Others)
 
-### Q32：遇到问题如何反馈？
+### Q32：如何新增一个可下载的模型？（开发者）
+**A**：本项目支持**远程模型清单**，新增模型**无需更新 App**：
+
+1. 按 [Architecture](Architecture) 的插件格式制作 `.zip` 并上传到 ModelScope
+2. 在仓库根目录的 `models.json` 的 `models` 数组中加一条：
+
+```json
+{
+  "id": "your-model-id",
+  "name": "显示名称",
+  "description": "一句话说明",
+  "url": "https://modelscope.cn/models/<ns>/<repo>/resolve/master/<file>.zip",
+  "sizeBytes": 123456789,
+  "sha256": "文件的 SHA-256（小写十六进制）"
+}
+```
+
+3. 推送 `models.json`。用户下次进入「AI 与日程设置」时，App 会自动拉取最新清单（缓存 6 小时）。
+
+> 💡 若模型对话格式特殊（如 DeepSeek），还需在插件的 `model/config.json` 中声明 `prompt_template` 等字段。
+
+### Q33：遇到问题如何反馈？
 **A**：请到 [Issues](https://github.com/SWSP-Git/messageAIHelper/issues) 提交，建议附上：
 - 手机型号 / Android 版本 / App 版本
 - 「运行日志」中的相关片段（可一键分享为 .txt）
@@ -240,6 +261,7 @@ gradlew testDebugUnitTest
 ---
 
 *最后更新 / Last Updated: 2026-10-07*
+
 
 
 

@@ -170,6 +170,39 @@ model/
 
 > 💡 因此新增模型**无需改动 App 代码**，只需按模型格式打包插件并声明模板即可。
 
+### 远程模型清单 (Remote Model Manifest)
+
+模型清单支持**远程动态更新**——维护者只需修改仓库根目录的 `models.json`，App 即可获取新模型，**无需发版**。
+
+`ModelCatalog` 采用**三级来源**（优先级从高到低）：
+
+```
+① 远程 manifest（models.json）      ← 最新，可随时增删模型
+      ↓ 失败 / 超时
+② 本地缓存（filesDir/model_manifest.json，TTL 6h）  ← 离线可用
+      ↓ 无缓存
+③ 内置清单（builtin，编译进 APK）   ← 永远可用的兜底
+```
+
+**关键设计**：
+
+- 多候选地址依次尝试：ModelScope 优先 → GitHub 镜像 → GitHub raw 直连
+- `refresh(context, force)` 在 IO 线程拉取，**失败静默不抛异常**
+- `all()` / `find()` 签名不变，调用方零改动
+- 接入点：`AiOptionsActivity.onResume` 后台异步刷新
+
+`models.json` 格式：
+
+```json
+{
+  "version": 1,
+  "models": [
+    { "id": "...", "name": "...", "description": "...",
+      "url": "...", "sizeBytes": 123, "sha256": "..." }
+  ]
+}
+```
+
 ### 工作流程 (Workflow)
 
 1. **获取模型**（三选一）：
