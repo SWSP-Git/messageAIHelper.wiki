@@ -60,8 +60,8 @@ graph TD
 | **纯逻辑组件 (Pure Logic)** | `MessageFilter`、`ScheduleWindow` | 关键词过滤（AND / OR）、包名 ↔ 显示名映射、定时窗口判断（含跨零点）；零 Android 依赖，可单测 |
 | **存储层 (Storage)** | `StorageHelper`、`DataExporter`、`DataImporter` | 备忘录外部存储优先、失败降级私有；ZIP 备份导出/导入 |
 | **服务层 (Service)** | `WebhookServer`、`KeepAliveService`、`PixelWindowManager` | 局域网 HTTP 投递、后台保活、1 像素悬浮窗 |
-| **本地模型层 (Local LLM)** | `localllm` 模块：`LocalLlmManager`、`PluginManager`、`LocalLlmServer`、`LocalLlmEngine` | MNN 引擎离线推理；插件化模型分发；在 `127.0.0.1:8090` 暴露 OpenAI 兼容接口，主 App 无需改协议即可切换云端/本地 |
-| **模型下载层 (Download)** | `ModelCatalog`、`ModelDownloader`、`DownloadService` | 可扩展模型清单；多线程 Range 分段下载（1–64 线程、断点续传、SHA-256 校验）；前台服务保活与进度通知；国内源（ModelScope CDN） |
+| **本地模型层 (Local LLM)** | `localllm` 模块：`LocalLlmManager`、`PluginManager`、`LocalLlmServer`、`LocalLlmEngine` | MNN 引擎离线推理；插件化模型分发；**提示词模板可配置**（适配不同模型的对话格式）；在 `127.0.0.1:8090` 暴露 OpenAI 兼容接口 |
+| **模型下载层 (Download)** | `ModelCatalog`、`ModelDownloader`、`DownloadService` | 可扩展模型清单（当前 6 个）；多线程 Range 分段下载（1–64 线程、断点续传、SHA-256 校验）；前台服务保活与进度通知；国内源（ModelScope CDN） |
 | **UI 层 (UI)** | `HomeActivity`、`MainActivity`、`SettingsActivity`、`MemoListActivity` 等 | 卡片式界面、中英双语、重要性过滤 |
 
 ## 🔬 解析层可测性设计 (Testable Parser Design)
@@ -144,6 +144,31 @@ model/
   "entry": "model/config.json"
 }
 ```
+
+### 提示词模板可配置 (Configurable Prompt Template)
+
+不同模型的对话格式不同（Qwen 用 `<|im_start|>`、DeepSeek 用 `<｜User｜>` 等）。
+为避免 JNI 层硬编码，`model/config.json` 可提供以下**可选**字段：
+
+| 字段 (Field) | 说明 (Description) |
+| :--- | :--- |
+| `prompt_template` | 含系统提示的模板，占位符 `{system}` / `{user}` |
+| `prompt_template_no_system` | 不含系统提示的模板，占位符 `{user}` |
+| `eos_token` | 结束标记（默认 `<|im_end|>`） |
+
+**未提供时回退 Qwen2.5 ChatML 格式**，保证旧插件完全兼容。
+
+示例（DeepSeek-R1）：
+
+```json
+{
+  "prompt_template": "<｜begin▁of▁sentence｜>{system}<｜User｜>{user}<｜Assistant｜>",
+  "prompt_template_no_system": "<｜begin▁of▁sentence｜><｜User｜>{user}<｜Assistant｜>",
+  "eos_token": "<｜end▁of▁sentence｜>"
+}
+```
+
+> 💡 因此新增模型**无需改动 App 代码**，只需按模型格式打包插件并声明模板即可。
 
 ### 工作流程 (Workflow)
 

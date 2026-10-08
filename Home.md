@@ -19,7 +19,7 @@ Please click the links below to navigate to the corresponding documents:
 | 🗺️ **[Roadmap](Roadmap)** | **项目发展路线图**：查看我们未来的功能规划与版本演进方向。 (Project Roadmap: View our future feature plans and version evolution.) |
 | 🏗️ **[Architecture](Architecture)** | **技术架构设计**：了解 App 的模块划分、数据流与接口设计。 (Tech Architecture: Understand the module division, data flow, and interface design of the App.) |
 | 💻 **[Development-Guide](Development-Guide)** | **开发者指南**：如何搭建本地环境、编译项目以及参与代码贡献。 (Developer Guide: How to set up a local environment, compile the project, and contribute.) |
-| ❓ **[FAQ](FAQ)** | **常见问题解答**：权限配置、API 设置、后台保活、本地模型插件等 31 条问答。 (FAQ: 31 Q&As on permissions, API, keep-alive, and local model plugins.) |
+| ❓ **[FAQ](FAQ)** | **常见问题解答**：权限配置、API 设置、后台保活、本地模型插件等 32 条问答。 (FAQ: 32 Q&As on permissions, API, keep-alive, and local model plugins.) |
 
 ## 📊 项目状态 (Project Status)
 - **当前版本 (Current Version)**: `v1.2.2` (已开源 / Open Source)
@@ -40,4 +40,4 @@ We welcome contributions of any kind! Whether it's reporting bugs, proposing new
 If you have any questions or ideas, feel free to leave a message in the [Issues](https://github.com/SWSP-Git/messageAIHelper/issues) section.
 
 ---
-*最后更新 / Last Updated: 2026-10-08*
+*最后更新 / Last Updated: 2026-10-09*

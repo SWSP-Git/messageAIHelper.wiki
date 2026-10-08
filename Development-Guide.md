@@ -149,13 +149,20 @@ curl "http://<手机IP>:8080/?token=<您的Token>&msg=明天下午3点开会"
 - **插件管理**：`PluginManager`（zip 安装 / 列表 / 删除 / 自动搜寻）
 - **本地服务**：`LocalLlmServer`（`127.0.0.1:8090` 上的 OpenAI 兼容接口）
 - **JNI 桥**：`LocalLlmEngine` + `cpp/llm_jni.cpp`；原生库为预编译产物（`jniLibs/arm64-v8a/`）
+- **提示词模板可配置**：`llm_jni.cpp` 从插件 `model/config.json` 读取可选字段 `prompt_template` / `prompt_template_no_system` / `eos_token`，未提供则回退 Qwen2.5 ChatML 格式。**新增不同对话格式的模型无需改代码**，只需在插件中声明模板。
 
-> 🔧 **重新编译原生库**（一般不需要，已提供预编译 `.so`）：
-> 修改 `localllm/build_native.ps1` 中的 `MnnRoot` 为你的 MNN 源码路径，然后执行：
-> ```powershell
-> powershell -ExecutionPolicy Bypass -File .\localllm\build_native.ps1
+> 🔧 **重新编译原生库**（仅在修改 `llm_jni.cpp` 时需要，平时用仓库内预编译 `.so`）：
+> 需 Android **NDK** + **cmake** + **ninja** + **MNN 源码**（含 `include/` 与 `transformers/llm/engine/include/`）。
+> ```bat
+> cmake -S localllm/src/main/cpp -B build-ll ^
+>   -G Ninja ^
+>   -DCMAKE_TOOLCHAIN_FILE=<NDK>/build/cmake/android.toolchain.cmake ^
+>   -DCMAKE_BUILD_TYPE=Release -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 ^
+>   -DANDROID_STL=c++_shared ^
+>   -DMNN_ROOT=<MNN源码根> -DMNN_LIB_DIR=localllm/src/main/jniLibs/arm64-v8a
+> cmake --build build-ll
 > ```
-> 需 Android NDK（默认 `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018`）+ cmake + ninja。
+> 产物 `liblocalllm.so` 拷入 `localllm/src/main/jniLibs/arm64-v8a/` 覆盖即可。
 
 > 🗑️ **移除本地模型功能**：删除 `localllm/` 目录 + `settings.gradle.kts` 的 `include(":localllm")` + `app/build.gradle.kts` 的 `implementation(project(":localllm"))`。
 
